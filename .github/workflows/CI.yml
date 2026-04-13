@@ -1,0 +1,26 @@
+name: .NET 9 MVC CI
+
+on:
+  workflow_dispatch:   # Manual trigger only
+
+env:
+  DOTNET_VERSION: '9.0.x'
+  SOLUTION: 'project001.sln'
+  PUBLISH_DIR: './publish'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore ${{ env.SOLUTION }}
+      - run: dotnet build ${{ env.SOLUTION }} --configuration Release --no-restore
+      - run: dotnet test ${{ env.SOLUTION }} --no-build --verbosity normal
+      - run: dotnet publish ${{ env.SOLUTION }} --configuration Release --no-build --output ${{ env.PUBLISH_DIR }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admincore-mvc-build
+          path: ${{ env.PUBLISH_DIR }}

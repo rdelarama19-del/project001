@@ -1,0 +1,27 @@
+name: .NET 9 MVC CD
+
+on:
+  workflow_dispatch:   # Manual trigger
+  workflow_run:        # Auto-trigger after CI completes
+    workflows: [".NET 9 MVC CI"]
+    types:
+      - completed
+
+env:
+  PUBLISH_DIR: './publish'
+
+jobs:
+  deploy-to-azure:
+    runs-on: ubuntu-latest
+    environment:
+      name: Production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: admincore-mvc-build
+          path: ${{ env.PUBLISH_DIR }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'project001'
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ${{ env.PUBLISH_DIR }}
